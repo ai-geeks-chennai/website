@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #050b14;
+  --color-navy-900: #07111f;
+  --color-navy-800: #0b192c;
+  --color-navy-700: #132844;
+  --color-cyan-400: #38bdf8;
+  --color-cyan-300: #7dd3fc;
+  --color-coral-400: #fb7185;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #050b14;
+    color: #e6eff8;
+  }
+
+  body {
+    background-color: #050b14;
+    color: #e6eff8;
+    overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: rgba(56, 189, 248, 0.25);
+    color: #ffffff;
+  }
+}
+
+/* Minimalist surface cards inspired by Chennai React's clean developer aesthetic */
+.minimal-card {
+  background-color: rgba(9, 20, 36, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.minimal-card-hover:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background-color: rgba(11, 25, 44, 0.85);
+}
+
+.subtle-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(148, 163, 184, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050b14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #162942;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #234066;
+}
