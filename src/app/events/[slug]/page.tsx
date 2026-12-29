@@ -2,13 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  MapPin,
-} from "lucide-react";
+import { ArrowLeft, Calendar, Check, MapPin } from "lucide-react";
 import { eventsData, getEventBySlug } from "@/data/events";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -48,23 +42,25 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
     notFound();
   }
 
+  const isUpcoming = event.category === "Upcoming";
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#050b14]">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
 
       <main className="flex-1 py-12 sm:py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <Link
             href="/events"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-slate-400 transition hover:text-white"
+            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Events
+            <ArrowLeft className="h-4 w-4" />
+            All events
           </Link>
 
-          {/* Clean Event Header */}
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#081220]">
-            <div className="relative aspect-[16/9] max-h-[420px] w-full bg-[#050b14]">
+          {/* Header */}
+          <header className="overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="relative aspect-[16/9] max-h-[440px] w-full bg-surface-strong">
               <Image
                 src={event.coverImage}
                 alt={event.title}
@@ -76,82 +72,88 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             </div>
 
             <div className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-                <span className="text-cyan-400">
-                  {event.category} · {event.type}
-                </span>
-                <span className="text-slate-600">·</span>
-                <span className="text-slate-400">{event.registrationStatus}</span>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+                {isUpcoming ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber/15 px-2.5 py-1 text-amber-ink">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-amber"
+                      aria-hidden="true"
+                    />
+                    Upcoming {event.type}
+                  </span>
+                ) : (
+                  <span className="text-laterite">{event.type}</span>
+                )}
+                <span className="text-muted">{event.registrationStatus}</span>
               </div>
 
-              <h1 className="mt-3 font-display text-2xl font-bold text-white sm:text-4xl">
+              <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
                 {event.title}
               </h1>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-                <div className="flex flex-wrap gap-5 text-sm text-slate-300">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/80 pt-5">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
                   <span className="inline-flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-cyan-400" />
+                    <Calendar className="h-4 w-4 text-laterite" />
                     {event.dateDisplay}
-                    {event.timeDisplay ? ` · ${event.timeDisplay}` : ""}
+                    {event.timeDisplay ? ` (${event.timeDisplay})` : ""}
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-slate-400" />
+                    <MapPin className="h-4 w-4 text-laterite" />
                     {event.venue}
                   </span>
                 </div>
 
                 <Link
-                  href={event.registrationUrl || "/#contact?topic=Join+Community"}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300"
+                  href={
+                    event.registrationUrl || "/#contact?topic=Join+Community"
+                  }
+                  className="rounded-lg bg-laterite px-4 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-laterite-hover"
                 >
-                  {event.category === "Upcoming"
-                    ? "Register Now"
-                    : "Join Future Editions"}
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  {isUpcoming ? "Notify me when seats open" : "Join future editions"}
                 </Link>
               </div>
             </div>
-          </div>
+          </header>
 
           {/* Content & Sidebar */}
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
-            <div className="space-y-8 lg:col-span-8">
-              <section className="minimal-card rounded-2xl p-6 sm:p-8">
-                <h2 className="font-display text-xl font-bold text-white">
+          <div className="mt-10 grid gap-10 lg:grid-cols-12">
+            <div className="space-y-10 lg:col-span-8">
+              <section>
+                <h2 className="font-display text-2xl font-semibold text-ink">
                   Overview
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
                   {event.overview}
                 </p>
 
-                <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
+                <ul className="mt-6 space-y-3 border-t border-border pt-6">
                   {event.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm text-slate-300"
+                      className="flex items-start gap-3 text-sm leading-relaxed text-ink/90"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-laterite" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </section>
 
-              <section className="minimal-card rounded-2xl p-6 sm:p-8">
-                <h2 className="font-display text-xl font-bold text-white">
-                  Agenda & Schedule
+              <section className="border-t border-border pt-8">
+                <h2 className="font-display text-2xl font-semibold text-ink">
+                  Agenda
                 </h2>
-                <div className="mt-5 divide-y divide-white/10">
+                <div className="mt-5 divide-y divide-border/80 border-y border-border">
                   {event.agenda.map((slot) => (
-                    <div key={slot.title} className="py-4 first:pt-0 last:pb-0">
-                      <p className="font-mono text-xs text-cyan-400">
+                    <div key={slot.title} className="py-4">
+                      <p className="text-xs font-medium text-laterite">
                         {slot.time}
                       </p>
-                      <h3 className="mt-1 font-display text-base font-semibold text-white">
+                      <h3 className="mt-1 font-display text-base font-semibold text-ink">
                         {slot.title}
                       </h3>
-                      <p className="mt-1 text-sm text-slate-400">
+                      <p className="mt-1 text-sm leading-relaxed text-muted">
                         {slot.description}
                       </p>
                     </div>
@@ -160,15 +162,15 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               </section>
 
               {event.galleryImages.length > 0 && (
-                <section className="minimal-card rounded-2xl p-6 sm:p-8">
-                  <h2 className="font-display text-xl font-bold text-white">
-                    Event Photographs & Posters
+                <section className="border-t border-border pt-8">
+                  <h2 className="font-display text-2xl font-semibold text-ink">
+                    Photos & posters
                   </h2>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     {event.galleryImages.map((imgSrc, i) => (
                       <div
                         key={imgSrc}
-                        className="relative aspect-[16/10] overflow-hidden rounded-xl border border-white/10 bg-[#050b14]"
+                        className="relative aspect-[16/10] overflow-hidden rounded-xl border border-border bg-surface"
                       >
                         <Image
                           src={imgSrc}
@@ -185,25 +187,27 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             </div>
 
             <aside className="space-y-6 lg:col-span-4">
-              <div className="minimal-card rounded-2xl p-6">
-                <h2 className="font-display text-lg font-bold text-white">
-                  Speakers & Mentors
+              <div className="rounded-xl border border-border bg-surface p-6">
+                <h2 className="font-display text-lg font-semibold text-ink">
+                  Speakers & mentors
                 </h2>
-                <div className="mt-4 space-y-4">
+                <div className="mt-4 divide-y divide-border/80">
                   {event.speakers.map((speaker) => (
                     <div
                       key={speaker.name}
-                      className="border-b border-white/10 pb-3.5 last:border-b-0 last:pb-0"
+                      className="py-3.5 first:pt-0 last:pb-0"
                     >
-                      <p className="font-display text-sm font-semibold text-white">
+                      <p className="font-display text-sm font-semibold text-ink">
                         {speaker.name}
                       </p>
-                      <p className="text-xs text-cyan-400">{speaker.role}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs font-medium text-laterite">
+                        {speaker.role}
+                      </p>
+                      <p className="text-xs text-muted">
                         {speaker.organization}
                       </p>
                       {speaker.topic && (
-                        <p className="mt-1.5 text-xs text-slate-300">
+                        <p className="mt-1.5 text-xs leading-relaxed text-muted">
                           {speaker.topic}
                         </p>
                       )}
@@ -212,15 +216,15 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
                 </div>
               </div>
 
-              <div className="minimal-card rounded-2xl p-6">
-                <h2 className="font-display text-lg font-bold text-white">
-                  Sponsors & Partners
+              <div className="rounded-xl border border-border bg-surface p-6">
+                <h2 className="font-display text-lg font-semibold text-ink">
+                  Partners
                 </h2>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {event.sponsorsAndPartners.map((partner) => (
                     <span
                       key={partner}
-                      className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-slate-200"
+                      className="rounded-md border border-border bg-canvas px-3 py-1.5 text-xs font-medium text-ink"
                     >
                       {partner}
                     </span>

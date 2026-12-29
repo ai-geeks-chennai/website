@@ -1,279 +1,215 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { siteConfig } from "@/data/site";
-import { SectionHeader } from "./SectionHeader";
+
+const contactTopics = [
+  "Join Community",
+  "Become a Speaker",
+  "Volunteer",
+  "Partnership / Sponsorship",
+  "Host a Venue",
+];
+
+function parseTopicFromLocation(): string | null {
+  if (typeof window === "undefined") return null;
+  const hash = window.location.hash;
+  const queryStart = hash.indexOf("?");
+  if (queryStart !== -1) {
+    const params = new URLSearchParams(hash.slice(queryStart + 1));
+    const topic = params.get("topic");
+    if (topic && contactTopics.includes(topic)) return topic;
+  }
+  const searchParams = new URLSearchParams(window.location.search);
+  const queryTopic = searchParams.get("topic");
+  if (queryTopic && contactTopics.includes(queryTopic)) return queryTopic;
+  return null;
+}
 
 export function NewsletterContactSection() {
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterMsg, setNewsletterMsg] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-
+  const [topic, setTopic] = useState<string>(contactTopics[0]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("Join Community");
   const [message, setMessage] = useState("");
-  const [contactStatus, setContactStatus] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    const syncTopicFromUrl = () => {
-      const hashQuery = window.location.hash.split("?")[1] || "";
-      const params = new URLSearchParams(hashQuery || window.location.search);
-      const topic = params.get("topic");
-      const validTopics = [
-        "Join Community",
-        "Become a Speaker",
-        "Volunteer",
-        "Partnership / Sponsorship",
-        "General Inquiry",
-      ];
-      if (topic && validTopics.includes(topic)) {
-        setSubject(topic);
-      }
+    const syncTopic = () => {
+      const parsed = parseTopicFromLocation();
+      if (parsed) setTopic(parsed);
     };
-
-    syncTopicFromUrl();
-    window.addEventListener("hashchange", syncTopicFromUrl);
-    window.addEventListener("popstate", syncTopicFromUrl);
-    return () => {
-      window.removeEventListener("hashchange", syncTopicFromUrl);
-      window.removeEventListener("popstate", syncTopicFromUrl);
-    };
+    syncTopic();
+    window.addEventListener("hashchange", syncTopic);
+    return () => window.removeEventListener("hashchange", syncTopic);
   }, []);
 
-  const isValidEmail = (value: string) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-
-  const handleNewsletterSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!isValidEmail(newsletterEmail)) {
-      setNewsletterMsg({
-        type: "error",
-        text: "Please enter a valid email address.",
-      });
-      return;
-    }
-    setNewsletterMsg({
-      type: "success",
-      text: `Subscribed ${newsletterEmail.trim()} for AI Geeks Chennai updates.`,
-    });
-    setNewsletterEmail("");
-  };
-
-  const handleContactSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !isValidEmail(email) || message.trim().length < 10) {
-      setContactStatus({
-        type: "error",
-        text: "Please enter your name, a valid email, and a message (10+ characters).",
-      });
-      return;
-    }
-    setContactStatus({
-      type: "success",
-      text: `Thanks, ${name.trim()}! Your "${subject}" note has been captured. You can also email ${siteConfig.contactEmail}.`,
-    });
-    setName("");
-    setEmail("");
-    setMessage("");
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const subject = encodeURIComponent(`[AI Geeks Chennai] ${topic} — ${name}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`
+    );
+    window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
+    setSubmitted(true);
   };
 
   return (
-    <section
-      id="contact"
-      className="border-t border-white/10 bg-[#050b14] py-20 sm:py-24"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Simple Updates Bar */}
-        <div className="minimal-card mb-16 flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-8 lg:flex-row lg:items-center">
-          <div>
-            <p className="font-mono text-xs text-cyan-400 uppercase">
-              Newsletter
+    <section id="contact" className="py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              Get involved
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-muted">
+              Whether you want to attend the next meetup, give a talk, host a
+              room in Chennai, or volunteer with the core team, write to us
+              directly.
             </p>
-            <h3 className="mt-1.5 font-display text-xl font-bold text-white sm:text-2xl">
-              Stay updated on upcoming meetups.
-            </h3>
-            <p className="mt-1 text-sm text-slate-400">
-              Event announcements, speaker drops, and hackathon registrations.
-            </p>
+
+            <div className="mt-8 border-t border-border pt-6">
+              <h3 className="font-display text-base font-semibold text-ink">
+                Community channels
+              </h3>
+              <ul className="mt-4 divide-y divide-border/70">
+                {siteConfig.socialLinks.map((channel) => {
+                  const isExternal = channel.href.startsWith("http");
+                  return (
+                    <li
+                      key={channel.id}
+                      className="flex items-baseline justify-between gap-4 py-3 text-sm"
+                    >
+                      <div>
+                        <span className="font-medium text-ink">
+                          {channel.label}
+                        </span>
+                        <p className="text-xs text-muted">
+                          {channel.description}
+                        </p>
+                      </div>
+                      <a
+                        href={channel.href}
+                        target={isExternal ? "_blank" : undefined}
+                        rel={isExternal ? "noopener noreferrer" : undefined}
+                        className="shrink-0 text-xs font-medium text-laterite underline-offset-4 hover:underline"
+                      >
+                        {channel.handle}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
 
-          <div className="w-full lg:max-w-md">
-            <form
-              onSubmit={handleNewsletterSubmit}
-              noValidate
-              className="flex flex-col gap-2.5 sm:flex-row"
-            >
-              <label htmlFor="newsletter-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="newsletter-email"
-                type="email"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="flex-1 rounded-xl border border-white/15 bg-[#050b14] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-              >
-                Subscribe
-              </button>
-            </form>
-            {newsletterMsg && (
-              <p
-                role="status"
-                className={`mt-2 flex items-center gap-1.5 text-xs ${
-                  newsletterMsg.type === "success"
-                    ? "text-emerald-300"
-                    : "text-rose-300"
-                }`}
-              >
-                {newsletterMsg.type === "success" && (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                )}
-                {newsletterMsg.text}
-              </p>
-            )}
-          </div>
-        </div>
+          <div className="rounded-xl border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <span className="block text-sm font-medium text-ink">
+                  What would you like to do?
+                </span>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {contactTopics.map((item) => {
+                    const active = topic === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => {
+                          setTopic(item);
+                          setSubmitted(false);
+                        }}
+                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? "bg-laterite text-canvas"
+                            : "border border-border bg-canvas text-muted hover:text-ink"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-        <SectionHeader
-          eyebrow="Contact"
-          title="Connect With AI Geeks Chennai."
-          description="Reach out for speaker proposals, venue hosting, sponsorships, or community collaboration."
-        />
-
-        <div className="grid gap-8 lg:grid-cols-12">
-          {/* Official Links List */}
-          <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#081220]/60 lg:col-span-5">
-            {siteConfig.socialLinks.map((social) => {
-              const isExternal = social.href.startsWith("http");
-              return (
-                <a
-                  key={social.id}
-                  href={social.href}
-                  target={isExternal ? "_blank" : undefined}
-                  rel={isExternal ? "noopener noreferrer" : undefined}
-                  className="flex items-center justify-between gap-4 p-4 transition hover:bg-white/[0.03]"
-                >
-                  <div>
-                    <p className="font-display text-sm font-semibold text-white">
-                      {social.label}
-                    </p>
-                    <p className="text-xs text-cyan-400">{social.handle}</p>
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500" />
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Minimal Contact Form */}
-          <div className="minimal-card rounded-2xl p-6 sm:p-8 lg:col-span-7">
-            <form onSubmit={handleContactSubmit} noValidate className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="mb-1.5 block text-xs font-medium text-slate-300"
+                    className="block text-sm font-medium text-ink"
                   >
-                    Name
+                    Your name
                   </label>
                   <input
                     id="contact-name"
+                    name="name"
                     type="text"
+                    required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full rounded-xl border border-white/15 bg-[#050b14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                    placeholder="Priya Sundaram"
+                    className="mt-1.5 w-full rounded-lg border border-border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-laterite focus:outline-none"
                   />
                 </div>
+
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="mb-1.5 block text-xs font-medium text-slate-300"
+                    className="block text-sm font-medium text-ink"
                   >
-                    Email
+                    Email address
                   </label>
                   <input
                     id="contact-email"
+                    name="email"
                     type="email"
+                    required
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@domain.com"
-                    className="w-full rounded-xl border border-white/15 bg-[#050b14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                    placeholder="you@example.com"
+                    className="mt-1.5 w-full rounded-lg border border-border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-laterite focus:outline-none"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="mb-1.5 block text-xs font-medium text-slate-300"
-                >
-                  Subject
-                </label>
-                <select
-                  id="contact-subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-[#050b14] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
-                >
-                  <option value="Join Community">Join Community</option>
-                  <option value="Become a Speaker">Become a Speaker</option>
-                  <option value="Volunteer">Become a Volunteer</option>
-                  <option value="Partnership / Sponsorship">
-                    Partnership / Sponsorship / Venue Host
-                  </option>
-                  <option value="General Inquiry">General Inquiry</option>
-                </select>
               </div>
 
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="mb-1.5 block text-xs font-medium text-slate-300"
+                  className="block text-sm font-medium text-ink"
                 >
                   Message
                 </label>
                 <textarea
                   id="contact-message"
+                  name="message"
                   rows={4}
+                  required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share your message..."
-                  className="w-full rounded-xl border border-white/15 bg-[#050b14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                  placeholder="Share a quick note about your talk idea, venue, or how you'd like to participate."
+                  className="mt-1.5 w-full rounded-lg border border-border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-laterite focus:outline-none"
                 />
               </div>
 
-              {contactStatus && (
-                <div
-                  role="status"
-                  className={`rounded-xl border px-4 py-2.5 text-xs ${
-                    contactStatus.type === "success"
-                      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
-                      : "border-rose-400/30 bg-rose-500/10 text-rose-200"
-                  }`}
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <button
+                  type="submit"
+                  className="rounded-lg bg-laterite px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-laterite-hover"
                 >
-                  {contactStatus.text}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-              >
-                Send Message
-              </button>
+                  {submitted ? "Email draft opened" : "Send message"}
+                </button>
+                <p className="text-xs text-muted">
+                  Opens your email app addressed to{" "}
+                  <a
+                    href={`mailto:${siteConfig.contactEmail}`}
+                    className="font-medium text-ink underline-offset-4 hover:underline"
+                  >
+                    {siteConfig.contactEmail}
+                  </a>
+                </p>
+              </div>
             </form>
           </div>
         </div>

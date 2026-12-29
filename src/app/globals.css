@@ -1,75 +1,93 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #050b14;
-  --color-navy-900: #07111f;
-  --color-navy-800: #0b192c;
-  --color-navy-700: #132844;
-  --color-cyan-400: #38bdf8;
-  --color-cyan-300: #7dd3fc;
-  --color-coral-400: #fb7185;
+  --color-canvas: #FAF8F5;
+  --color-surface: #F1EDE6;
+  --color-surface-strong: #E6E0D6;
+  --color-border: #DDD6CA;
+  --color-ink: #1C1B19;
+  --color-muted: #57534E;
+  --color-laterite: #9A3412;
+  --color-laterite-hover: #7C2D12;
+  --color-amber: #D97706;
+  --color-amber-ink: #92400E;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #050b14;
-    color: #e6eff8;
+    background-color: #FAF8F5;
+    color: #1C1B19;
   }
 
   body {
-    background-color: #050b14;
-    color: #e6eff8;
+    background-color: #FAF8F5;
+    color: #1C1B19;
     overflow-x: hidden;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   ::selection {
-    background-color: rgba(56, 189, 248, 0.25);
-    color: #ffffff;
+    background-color: rgba(154, 52, 18, 0.16);
+    color: #1C1B19;
+  }
+
+  :focus-visible {
+    outline: 2px solid #9A3412;
+    outline-offset: 2px;
   }
 }
 
-/* Minimalist surface cards inspired by Chennai React's clean developer aesthetic */
-.minimal-card {
-  background-color: rgba(9, 20, 36, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+/* Native lightbox dialog scroll containment & backdrop */
+dialog.lightbox-dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(92vw, 64rem);
+  max-height: 90vh;
+  background: transparent;
+  border: none;
+  padding: 0;
+  overflow: auto;
 }
 
-.minimal-card-hover:hover {
-  border-color: rgba(56, 189, 248, 0.35);
-  background-color: rgba(11, 25, 44, 0.85);
+dialog.lightbox-dialog::backdrop {
+  background-color: rgba(28, 27, 25, 0.78);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
-.subtle-grid-bg {
-  background-image: linear-gradient(
-      to right,
-      rgba(148, 163, 184, 0.04) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #050b14;
+  background: #FAF8F5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #162942;
+  background: #D6CFC3;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #234066;
+  background: #B8AFA1;
 }

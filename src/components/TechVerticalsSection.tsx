@@ -1,70 +1,38 @@
-"use client";
-
-import { motion } from "framer-motion";
-import {
-  Bot,
-  Cpu,
-  Database,
-  Eye,
-  GitBranch,
-  GraduationCap,
-  HeartPulse,
-  Landmark,
-  Sparkles,
-  Workflow,
-} from "lucide-react";
 import { aiVerticals } from "@/data/verticals";
-import { SectionHeader } from "./SectionHeader";
-
-const iconMap = {
-  Sparkles,
-  Bot,
-  Cpu,
-  Database,
-  Workflow,
-  Eye,
-  HeartPulse,
-  Landmark,
-  GraduationCap,
-  GitBranch,
-};
 
 export function TechVerticalsSection() {
   return (
-    <section
-      id="verticals"
-      className="border-t border-white/10 bg-[#050b14] py-20 sm:py-24"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Technology Verticals"
-          title="Explore the World of AI."
-          description="Core domains we explore through talks, hands-on workshops, and community builds."
-        />
+    <section id="topics" className="border-b border-border/80 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            What we explore and build
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-muted">
+            Ten technical tracks covered across our meetups, buildathons, and
+            hands-on engineering labs.
+          </p>
+        </div>
 
-        {/* Minimalist Hairline Bento Grid */}
-        <div className="grid divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#081220]/60 sm:grid-cols-2 sm:divide-x lg:grid-cols-5">
-          {aiVerticals.map((vertical, idx) => {
-            const Icon = iconMap[vertical.iconName];
-            return (
-              <motion.div
-                key={vertical.id}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.3, delay: (idx % 5) * 0.03 }}
-                className="group p-5 transition hover:bg-white/[0.03]"
-              >
-                <Icon className="h-5 w-5 text-cyan-400 transition group-hover:scale-110" />
-                <h3 className="mt-4 font-display text-sm font-semibold text-white">
+        <div className="mt-10 grid gap-x-12 gap-y-0 border-t border-border md:grid-cols-2">
+          {aiVerticals.map((vertical) => (
+            <div
+              key={vertical.id}
+              className="border-b border-border/80 py-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-display text-lg font-semibold text-ink">
                   {vertical.title}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                  {vertical.description}
-                </p>
-              </motion.div>
-            );
-          })}
+                <span className="text-xs font-medium text-laterite">
+                  {vertical.tag}
+                </span>
+              </div>
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
+                {vertical.description}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

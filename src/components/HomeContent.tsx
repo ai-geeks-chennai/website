@@ -1,28 +1,24 @@
 "use client";
 
 import { HeroSection } from "./HeroSection";
-import { AboutRoadmapSection } from "./AboutRoadmapSection";
 import { EventsSection } from "./EventsSection";
+import { AboutRoadmapSection } from "./AboutRoadmapSection";
 import { TechVerticalsSection } from "./TechVerticalsSection";
 import { CommunityGallerySection } from "./CommunityGallerySection";
-import { TeamSection } from "./TeamSection";
-import { SpeakersSection } from "./SpeakersSection";
+import { PeopleSection } from "./PeopleSection";
 import { PartnersSection } from "./PartnersSection";
-import { GetInvolvedSection } from "./GetInvolvedSection";
 import { NewsletterContactSection } from "./NewsletterContactSection";
 
 export function HomeContent() {
   return (
     <>
       <HeroSection />
-      <AboutRoadmapSection />
       <EventsSection />
+      <AboutRoadmapSection />
       <TechVerticalsSection />
       <CommunityGallerySection />
-      <TeamSection />
-      <SpeakersSection />
+      <PeopleSection />
       <PartnersSection />
-      <GetInvolvedSection />
       <NewsletterContactSection />
     </>
   );
