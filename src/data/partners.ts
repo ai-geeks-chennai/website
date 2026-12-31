@@ -1,3 +1,13 @@
+import type { StaticImageData } from "next/image";
+import comcastLogo from "../../partners/comcast.jpg";
+import ibmLogo from "../../partners/ibm.png";
+import pearsonLogo from "../../partners/pearson.png";
+import sq1Logo from "../../partners/sq1.png";
+import synergechLogo from "../../partners/synergech.jpg";
+import talentshipLogo from "../../partners/talentship.jpg";
+import thoughtworksLogo from "../../partners/thoughtworks.jpg";
+import yuniqLogo from "../../partners/yuniq.jpg";
+
 export type PartnerCategory =
   | "Venue Partners"
   | "Technology & Collaboration Partners"
@@ -14,6 +24,23 @@ export interface PartnerItem {
   websiteUrl?: string;
   highlightBadge?: string;
 }
+
+export interface PartnerLogo {
+  id: string;
+  name: string;
+  image: StaticImageData;
+}
+
+export const venuePartnerLogos: PartnerLogo[] = [
+  { id: "yuniq", name: "YuniQ", image: yuniqLogo },
+  { id: "thoughtworks", name: "Thoughtworks", image: thoughtworksLogo },
+  { id: "talentship", name: "Talentship", image: talentshipLogo },
+  { id: "synergech", name: "Synergech", image: synergechLogo },
+  { id: "sq1", name: "SQ1", image: sq1Logo },
+  { id: "pearson", name: "Pearson", image: pearsonLogo },
+  { id: "ibm", name: "IBM", image: ibmLogo },
+  { id: "comcast", name: "Comcast", image: comcastLogo },
+];
 
 export const partnerCategories: PartnerCategory[] = [
   "Venue Partners",

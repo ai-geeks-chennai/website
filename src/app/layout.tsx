@@ -8,6 +8,8 @@ import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
 import "./globals.css";
 import { siteConfig } from "@/data/site";
+import { ScrollEffects } from "@/components/ScrollEffects";
+import { NeuralBackground } from "@/components/NeuralBackground";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -52,6 +54,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <NeuralBackground />
+        <ScrollEffects />
         {children}
       </body>
     </html>

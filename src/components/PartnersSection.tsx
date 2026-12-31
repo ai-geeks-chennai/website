@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { partnersData } from "@/data/partners";
+import { partnersData, venuePartnerLogos } from "@/data/partners";
+import { PartnerLogoMarquee } from "./PartnerLogoMarquee";
 
 export function PartnersSection() {
-  const activePartners = partnersData.filter(
-    (p) => p.highlightBadge !== "Open Slot"
-  );
   const openSlots = partnersData.filter(
     (p) => p.highlightBadge === "Open Slot"
   );
@@ -14,37 +12,16 @@ export function PartnersSection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="max-w-2xl">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Venue hosts & partners
+            Our Venue Partners
           </h2>
           <p className="mt-3 text-base leading-relaxed text-muted">
-            Workspaces, hackathon collaborators, and Chennai developer
-            communities that make our free, open sessions possible.
+            Grateful to the incredible organizations and spaces that support
+            our community, bringing innovators together and making our AI
+            journey possible.
           </p>
         </div>
 
-        <div className="mt-10 divide-y divide-border/80 border-y border-border">
-          {activePartners.map((partner) => (
-            <div
-              key={partner.id}
-              className="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
-            >
-              <div className="sm:col-span-4">
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  {partner.name}
-                </h3>
-                <p className="mt-0.5 text-xs font-medium text-laterite">
-                  {partner.highlightBadge || partner.category}
-                </p>
-              </div>
-              <p className="text-sm leading-relaxed text-muted sm:col-span-6">
-                {partner.roleDescription}
-              </p>
-              <div className="text-xs text-muted sm:col-span-2 sm:text-right">
-                {partner.featuredEvent}
-              </div>
-            </div>
-          ))}
-        </div>
+        <PartnerLogoMarquee logos={venuePartnerLogos} />
 
         {openSlots.length > 0 && (
           <div className="mt-8 grid gap-6 md:grid-cols-2">
