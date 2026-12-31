@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function EventsPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#050b14]">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
       <main className="flex-1">
         <EventsSection showAllOnPage />

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource/bricolage-grotesque/500.css";
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/bricolage-grotesque/700.css";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { siteConfig } from "@/data/site";
+import { ScrollEffects } from "@/components/ScrollEffects";
+import { NeuralBackground } from "@/components/NeuralBackground";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -52,8 +52,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#050b14] font-sans text-[#e6eff8] antialiased">
+    <html lang="en">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <NeuralBackground />
+        <ScrollEffects />
         {children}
       </body>
     </html>

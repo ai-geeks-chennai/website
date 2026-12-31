@@ -1,131 +1,181 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/data/site";
 
+const navLinks = [
+  { label: "Events", href: "/#events" },
+  { label: "Journey", href: "/#about" },
+  { label: "Topics", href: "/#topics" },
+  { label: "Gallery", href: "/#gallery" },
+  { label: "People", href: "/#people" },
+  { label: "Partners", href: "/#partners" },
+];
+
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeHref, setActiveHref] = useState("");
+  const pathname = usePathname();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const updateScrollState = () => setScrolled(window.scrollY > 16);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+
+    if (pathname !== "/") {
+      setActiveHref(pathname.startsWith("/events") ? "/#events" : "");
+      return () => window.removeEventListener("scroll", updateScrollState);
+    }
+
+    const sectionObserver =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            (entries) => {
+              const visibleSections = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+              const activeId = visibleSections[0]?.target.id;
+              if (activeId) {
+                setActiveHref(
+                  navLinks.find((item) => item.href === `/#${activeId}`)?.href ??
+                    ""
+                );
+              }
+            },
+            { rootMargin: "-25% 0px -65% 0px", threshold: [0, 0.1, 0.5] }
+          )
+        : null;
+    if (sectionObserver) {
+      navLinks
+        .map((item) => document.querySelector(item.href.slice(1)))
+        .filter((section): section is Element => section !== null)
+        .forEach((section) => sectionObserver.observe(section));
+    }
+    const updateFromHash = () => {
+      const currentId = window.location.hash.slice(1).split("?")[0];
+      if (currentId) {
+        setActiveHref(navLinks.find((item) => item.href === `/#${currentId}`)?.href ?? "");
+      }
+    };
+    window.addEventListener("hashchange", updateFromHash);
+    updateFromHash();
+
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("hashchange", updateFromHash);
+      sectionObserver?.disconnect();
+    };
+  }, [pathname]);
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b transition-colors duration-200 ${
+      className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-all duration-300 ${
         scrolled
-          ? "border-white/10 bg-[#050b14]/90 backdrop-blur-md"
-          : "border-white/5 bg-[#050b14]/75 backdrop-blur-sm"
+          ? "border-laterite/15 bg-canvas/95 shadow-[0_8px_32px_rgba(0,0,0,0.2)]"
+          : "border-white/[0.07] bg-canvas/75"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Preserved Official AI Geeks Logo */}
-        <Link href="/#home" className="flex items-center gap-2.5">
-          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#05192B]">
+      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between px-5 sm:px-8">
+        <Link
+          href="/"
+          className="group flex items-center gap-3 text-ink transition-opacity hover:opacity-90"
+        >
+          <span className="relative h-14 w-14 overflow-hidden rounded-xl border border-laterite/30 bg-surface shadow-[0_0_24px_rgba(84,217,255,0.2)] transition-shadow group-hover:shadow-[0_0_32px_rgba(84,217,255,0.36)]">
             <Image
               src={siteConfig.logoPath}
-              alt="AI Geeks Chennai Logo"
+              alt=""
               fill
-              sizes="36px"
-              className="object-contain p-0.5"
+              sizes="56px"
+              className="scale-[1.3] object-cover"
               priority
             />
-          </div>
-          <span className="font-display text-base font-semibold tracking-tight text-white">
-            AI Geeks <span className="text-cyan-400">Chennai</span>
+          </span>
+          <span className="font-display text-[0.98rem] font-semibold tracking-tight text-ink sm:text-base">
+            {siteConfig.name}
           </span>
         </Link>
 
-        {/* Center: Clean Minimal Links */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
-          {siteConfig.navItems.map((item) => (
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-1 md:flex"
+        >
+          {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm text-slate-400 transition hover:text-white"
+              aria-current={activeHref === item.href ? "location" : undefined}
+              onClick={() => setActiveHref(item.href)}
+              className={`nav-link relative rounded-lg px-3 py-2 text-[0.82rem] font-medium tracking-wide transition-colors ${
+                activeHref === item.href
+                  ? "text-laterite"
+                  : "text-ink/75 hover:text-laterite"
+              }`}
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Right: Minimal CTAs */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center md:flex">
           <Link
-            href={siteConfig.communityLinks.joinUrl}
-            className="rounded-lg border border-white/15 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-white"
+            href="/#contact?topic=Join+Community"
+            className="join-button ml-3 rounded-lg bg-gradient-to-r from-sky-400 to-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_0_22px_rgba(48,198,239,0.18)] transition-all hover:from-sky-300 hover:to-cyan-200"
           >
-            Join Our Community
-          </Link>
-          <Link
-            href="/events"
-            className="rounded-lg bg-cyan-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-300"
-          >
-            Explore Events
+            Join community
           </Link>
         </div>
 
-        {/* Mobile Toggle */}
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-slate-200 lg:hidden"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-laterite/20 bg-white/[0.04] text-ink transition-colors hover:border-laterite/45 hover:text-laterite md:hidden"
         >
-          {isOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18 }}
-            className="overflow-hidden border-t border-white/10 bg-[#050b14] lg:hidden"
-          >
-            <nav className="flex flex-col gap-1 px-4 py-4">
-              {siteConfig.navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3">
-                <Link
-                  href={siteConfig.communityLinks.joinUrl}
-                  onClick={() => setIsOpen(false)}
-                  className="rounded-lg border border-white/15 px-4 py-2 text-center text-sm font-medium text-slate-200"
-                >
-                  Join Our Community
-                </Link>
-                <Link
-                  href="/events"
-                  onClick={() => setIsOpen(false)}
-                  className="rounded-lg bg-cyan-400 px-4 py-2 text-center text-sm font-semibold text-slate-950"
-                >
-                  Explore Events
-                </Link>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <div
+          id="mobile-nav"
+          className="mobile-nav-panel border-t border-laterite/15 bg-canvas/95 px-5 py-5 backdrop-blur-xl md:hidden"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={activeHref === item.href ? "location" : undefined}
+                onClick={() => {
+                  setActiveHref(item.href);
+                  setMobileOpen(false);
+                }}
+                className={`nav-link relative rounded-lg px-3 py-2 text-base font-medium transition-colors ${
+                  activeHref === item.href
+                    ? "bg-laterite/10 text-laterite"
+                    : "text-ink/80 hover:bg-white/[0.035] hover:text-laterite"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/#contact?topic=Join+Community"
+              onClick={() => setMobileOpen(false)}
+              className="join-button mt-2 inline-flex justify-center rounded-lg bg-gradient-to-r from-sky-400 to-cyan-300 px-4 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_22px_rgba(48,198,239,0.18)] transition-all hover:from-sky-300 hover:to-cyan-200"
+            >
+              Join community
+            </Link>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

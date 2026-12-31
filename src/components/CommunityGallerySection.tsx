@@ -1,169 +1,193 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   galleryCategories,
-  GalleryItem,
   galleryItems,
+  type GalleryItem,
 } from "@/data/gallery";
-import { siteConfig } from "@/data/site";
-import { SectionHeader } from "./SectionHeader";
 
 export function CommunityGallerySection() {
-  const [activeCategory, setActiveCategory] = useState<string>("All");
-  const [selectedPhoto, setSelectedPhoto] = useState<GalleryItem | null>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<(typeof galleryCategories)[number]>("All");
+  const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const visibleItems =
-    activeCategory === "All"
+  const filteredItems =
+    selectedCategory === "All"
       ? galleryItems
-      : galleryItems.filter((item) => item.category === activeCategory);
+      : galleryItems.filter((item) => item.category === selectedCategory);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (activePhoto) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [activePhoto]);
+
+  // Fallback light-dismiss for browsers without native closedby="any" support
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+
+    const handleClick = (event: MouseEvent) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const isInside =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (!isInside) {
+        dialog.close();
+      }
+    };
+
+    dialog.addEventListener("click", handleClick);
+    return () => dialog.removeEventListener("click", handleClick);
+  }, []);
 
   return (
-    <section
-      id="community"
-      className="border-t border-white/10 bg-[#050b14] py-20 sm:py-24"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Community Moments"
-          title="People. Ideas. Innovation."
-          description="Authentic moments from our meetups, hackathons, workshops, networking sessions, technical discussions, and collaborative projects."
-        />
+    <section id="gallery" className="border-b border-border/80 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div className="max-w-xl">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              Community in frames
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-muted">
+              Moments from our meetups, workshops, venue host rooms, and event
+              posters across Chennai.
+            </p>
+          </div>
 
-        {/* Minimal Category Filters */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-1.5">
-            {galleryCategories.map((cat) => {
-              const active = activeCategory === cat;
+          <div
+            role="tablist"
+            aria-label="Filter gallery photos"
+            className="flex flex-wrap gap-1.5"
+          >
+            {galleryCategories.map((category) => {
+              const active = selectedCategory === category;
               return (
                 <button
-                  key={cat}
+                  key={category}
                   type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-cyan-400 text-slate-950"
-                      : "border border-white/10 text-slate-400 hover:border-white/25 hover:text-white"
+                      ? "bg-laterite text-canvas"
+                      : "bg-surface text-muted hover:bg-surface-strong hover:text-ink"
                   }`}
                 >
-                  {cat}
+                  {category}
                 </button>
               );
             })}
           </div>
-          <span className="font-mono text-xs text-slate-500">
-            {visibleItems.length} Photos
-          </span>
         </div>
 
-        {/* Clean Masonry Photo Grid (uncovered photography + clean caption below) */}
-        <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
-          {visibleItems.map((item, idx) => (
-            <motion.button
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredItems.map((item, idx) => (
+            <button
               key={item.id}
               type="button"
-              onClick={() => setSelectedPhoto(item)}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.3, delay: (idx % 3) * 0.04 }}
-              className="minimal-card minimal-card-hover group block w-full break-inside-avoid overflow-hidden rounded-2xl text-left"
+              onClick={() => setActivePhoto(item)}
+              className={`group overflow-hidden rounded-xl border border-border bg-surface text-left transition-colors hover:border-laterite/50 ${
+                idx === 0 && selectedCategory === "All" ? "sm:col-span-2" : ""
+              }`}
             >
-              <div className="overflow-hidden bg-[#050b14]">
+              <div
+                className={`relative w-full overflow-hidden bg-surface-strong ${
+                  idx === 0 && selectedCategory === "All"
+                    ? "aspect-[16/9]"
+                    : "aspect-[4/3]"
+                }`}
+              >
                 <Image
                   src={item.src}
                   alt={item.title}
-                  width={900}
-                  height={650}
-                  className="h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                  fill
+                  sizes={
+                    idx === 0 && selectedCategory === "All"
+                      ? "(max-width: 1024px) 100vw, 720px"
+                      : "(max-width: 640px) 100vw, 360px"
+                  }
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               </div>
               <div className="p-4">
-                <p className="font-mono text-[10px] text-cyan-400 uppercase">
+                <p className="text-xs font-medium text-laterite">
                   {item.category}
                 </p>
-                <h3 className="mt-1 font-display text-sm font-semibold text-white">
+                <h3 className="mt-1 font-display text-base font-semibold text-ink">
                   {item.title}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-xs text-slate-400">
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
                   {item.caption}
                 </p>
               </div>
-            </motion.button>
+            </button>
           ))}
-        </div>
-
-        {/* Minimal CTA Strip */}
-        <div className="minimal-card mt-14 flex flex-col items-start justify-between gap-6 rounded-2xl p-6 sm:flex-row sm:items-center sm:p-8">
-          <div>
-            <h3 className="font-display text-2xl font-bold text-white">
-              Be Part of Our Growing AI Community.
-            </h3>
-            <p className="mt-1.5 text-sm text-slate-400">
-              Connect with builders, students, and AI practitioners across Chennai.
-            </p>
-          </div>
-          <Link
-            href={siteConfig.communityLinks.joinUrl}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-          >
-            Join AI Geeks Chennai
-            <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
 
-      {/* Clean Lightbox Modal */}
-      <AnimatePresence>
-        {selectedPhoto && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedPhoto(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#081220] p-3 sm:p-4"
-            >
+      {/* Native top-layer modal dialog with light-dismiss */}
+      <dialog
+        ref={dialogRef}
+        {...({ closedby: "any" } as Record<string, string>)}
+        aria-labelledby="lightbox-title"
+        onClose={() => setActivePhoto(null)}
+        className="lightbox-dialog"
+      >
+        {activePhoto && (
+          <div className="overflow-hidden rounded-xl border border-border bg-canvas text-ink shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
+              <div>
+                <p className="text-xs font-medium text-laterite">
+                  {activePhoto.category}
+                </p>
+                <h3
+                  id="lightbox-title"
+                  className="font-display text-base font-semibold text-ink"
+                >
+                  {activePhoto.title}
+                </h3>
+              </div>
               <button
                 type="button"
-                onClick={() => setSelectedPhoto(null)}
+                onClick={() => dialogRef.current?.close()}
                 aria-label="Close photo preview"
-                className="absolute top-5 right-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#050b14]/90 text-white hover:border-cyan-400"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink transition-colors hover:bg-surface-strong"
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="relative max-h-[72vh] w-full overflow-hidden rounded-xl bg-[#050b14]">
-                <Image
-                  src={selectedPhoto.src}
-                  alt={selectedPhoto.title}
-                  width={1400}
-                  height={950}
-                  className="max-h-[72vh] w-full object-contain"
-                />
-              </div>
-              <div className="mt-3 px-1">
-                <p className="font-mono text-xs text-cyan-400">
-                  {selectedPhoto.category}
-                </p>
-                <h4 className="mt-0.5 font-display text-base font-bold text-white">
-                  {selectedPhoto.title}
-                </h4>
-                <p className="text-sm text-slate-400">{selectedPhoto.caption}</p>
-              </div>
-            </motion.div>
-          </motion.div>
+            </div>
+            <div className="relative aspect-[16/10] w-[min(88vw,56rem)] bg-surface-strong">
+              <Image
+                src={activePhoto.src}
+                alt={activePhoto.title}
+                fill
+                sizes="(max-width: 1024px) 90vw, 896px"
+                className="object-contain"
+              />
+            </div>
+            <p className="px-5 py-4 text-sm leading-relaxed text-muted">
+              {activePhoto.caption}
+            </p>
+          </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </section>
   );
 }
